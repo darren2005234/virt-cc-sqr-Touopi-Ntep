@@ -6,6 +6,7 @@ __pycache__/
 .env
 venv/
 .env.*
+!.env.example
 
 # Django
 db.sqlite3
@@ -28,5 +29,15 @@ student.json
 **/student.json
 *.json.secret
 
-#terrformtfstate
-terrform.tfstate
+# Terraform : fournisseurs téléchargés et état (l'état peut contenir des secrets)
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+*.tfvars.secret
+
+# Vidages mémoire (RabbitMQ, Erlang)
+erl_crash.dump
+
+# Secrets Kubernetes : créés par kubectl create secret, jamais versionnés
+kubernetes/**/secret*.yaml

@@ -1,4 +1,4 @@
-# kubernetes/celery-deployment.yaml
+# kubernetes/consumer/celery-deployment.yaml
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -15,23 +15,40 @@ spec:
         app: celery
     spec:
       containers:
-      - name: celery
-        image: europe-west1-docker.pkg.dev/polytech-dijon/polytech-dijon/calculatrice-backend-darren-marie:v1
-        imagePullPolicy: Always 
-        env:
-          - name: ALLOWED_HOSTS
-            value: "calculatrice-darren-marie.polytech-dijon.kiowy.net,backend,localhost"
-        command: ["/bin/sh", "-c"]
-        args:
-          - |
-            # Celery lira les variables ENV pour savoir où se connecter
-            celery -A calcul_api worker --loglevel=info
-        env:
+        - name: celery
+          image: europe-west1-docker.pkg.dev/polytech-dijon/polytech-dijon/calculatrice-backend-darren-marie:v1
+          imagePullPolicy: Always
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              celery -A calcul_api worker --loglevel=info
+          env:
+            # Secrets : Secret Kubernetes « calculatrice-secrets », créé à la main
+            # (kubectl create secret, voir le README), jamais versionné.
+            - name: DJANGO_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: calculatrice-secrets
+                  key: DJANGO_SECRET_KEY
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: calculatrice-secrets
+                  key: POSTGRES_PASSWORD
             - name: CELERY_BROKER_URL
-              value: amqp://guest:guest@rabbitmq:5672//
+              valueFrom:
+                secretKeyRef:
+                  name: calculatrice-secrets
+                  key: CELERY_BROKER_URL
             - name: CELERY_RESULT_BACKEND
               value: redis://redis:6379/0
-        resources:
+            - name: DJANGO_DEBUG
+              value: "false"
+            - name: ALLOWED_HOSTS
+              value: "calculatrice-darren-marie.polytech-dijon.kiowy.net,backend,localhost"
+            - name: CORS_ALLOWED_ORIGINS
+              value: "http://calculatrice-darren-marie.polytech-dijon.kiowy.net"
+          resources:
             requests:
-              cpu : "4m"
+              cpu: "4m"
               memory: "32Mi"

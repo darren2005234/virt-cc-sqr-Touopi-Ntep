@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.0/ref/settings/
 """
 
+import os
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -19,19 +20,18 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-#6&^$y6%lwvkv2@295%5*sn)4(87a1%+_xgujwtv3u88!lt^&4'
+def liste_env(nom, defaut=""):
+    """Liste séparée par des virgules, lue dans une variable d'environnement."""
+    return [x.strip() for x in os.environ.get(nom, defaut).split(",") if x.strip()]
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
 
-# Autoriser l'accès depuis le nouveau domaine de l'Ingress
-ALLOWED_HOSTS = ['calculatrice-darren-marie.polytech-dijon.kiowy.net', '34.140.190.146', 'localhost', '127.0.0.1', 'backend']
-
-# Si tu utilises django-cors-headers, ajoute ceci :
-CORS_ALLOWED_ORIGINS = [
-    "http://calculatrice-darren-marie.polytech-dijon.kiowy.net",
-]
+# Secrets et réglages d'exécution : uniquement par variables d'environnement (fichier .env
+# non versionné en local, Secret Kubernetes en cluster). Aucune valeur secrète par défaut :
+# l'application refuse de démarrer si une variable obligatoire manque.
+SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
+DEBUG = os.environ.get("DJANGO_DEBUG", "false").lower() == "true"
+ALLOWED_HOSTS = liste_env("ALLOWED_HOSTS", "localhost,127.0.0.1")
+CORS_ALLOWED_ORIGINS = liste_env("CORS_ALLOWED_ORIGINS")
 
 
 # Application definition
@@ -89,14 +89,13 @@ WSGI_APPLICATION = 'calcul_api.wsgi.application'
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.postgresql",
-        "NAME": "calculdb",
-        "USER": "calculuser",
-        "PASSWORD": "calculpass",
-        "HOST": "postgres",
-        "PORT": "5432",
+        "NAME": os.environ.get("POSTGRES_DB", "calculdb"),
+        "USER": os.environ.get("POSTGRES_USER", "calculuser"),
+        "PASSWORD": os.environ["POSTGRES_PASSWORD"],
+        "HOST": os.environ.get("POSTGRES_HOST", "postgres"),
+        "PORT": os.environ.get("POSTGRES_PORT", "5432"),
     }
 }
-
 
 
 # Password validation
@@ -150,15 +149,14 @@ CACHES = {
 }
 
 # --- Configuration Celery ---
-# On utilise Redis pour les messages (Broker) ET pour les résultats
-CELERY_BROKER_URL = "redis://redis:6379/0"
-CELERY_RESULT_BACKEND = "redis://redis:6379/0"
-
+# Courtier : RabbitMQ, avec un compte dédié (l'URL contient le mot de passe, elle vient donc
+# de l'environnement). Résultats des tâches : Redis.
+CELERY_BROKER_URL = os.environ["CELERY_BROKER_URL"]
+CELERY_RESULT_BACKEND = os.environ.get("CELERY_RESULT_BACKEND", "redis://redis:6379/0")
 CELERY_ACCEPT_CONTENT = ["json"]
 CELERY_TASK_SERIALIZER = "json"
-CELERY_RESULT_SERIALIZER = "json" # Bonne pratique d'ajouter celle-ci aussi
+CELERY_RESULT_SERIALIZER = "json"
 CELERY_RESULT_EXPIRES = 3600
-# Supprime ou commente la ligne CELERY_RESULT_BACKEND = "django-db"
 
 
 

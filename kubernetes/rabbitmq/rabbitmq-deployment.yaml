@@ -16,7 +16,18 @@ spec:
       containers:
         - name: rabbitmq
           image: rabbitmq:3-management
-          
+          env:
+            # Compte dédié au lieu de guest:guest (refusé par RabbitMQ hors de localhost).
+            - name: RABBITMQ_DEFAULT_USER
+              valueFrom:
+                secretKeyRef:
+                  name: calculatrice-secrets
+                  key: RABBITMQ_DEFAULT_USER
+            - name: RABBITMQ_DEFAULT_PASS
+              valueFrom:
+                secretKeyRef:
+                  name: calculatrice-secrets
+                  key: RABBITMQ_DEFAULT_PASS
           ports:
             - containerPort: 5672
             - containerPort: 15672

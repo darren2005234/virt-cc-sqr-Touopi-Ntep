@@ -216,16 +216,9 @@ graph LR
 
 Validation du déploiement
 
-Les manifestes Kubernetes ont été :
+Pendant le projet, les manifestes ont été validés syntaxiquement, puis déployés sur le cluster Kubernetes de l’école, avec des accès fournis par l’enseignant. L’application était alors accessible par l’Ingress, à son nom de domaine, et la calculatrice y a été testée de bout en bout.
 
-validés syntaxiquement,
-
-déployés sans erreur sur le cluster,
-
-testés via l’accès au nom de domaine public.
-
-
-L’accès à l’URL publique permet d’utiliser pleinement la calculatrice.
+Le déploiement est arrêté depuis la fin du projet : l’adresse ne répond plus.
 
 
 ---

@@ -249,7 +249,7 @@ docker push <registry>/calculatrice-backend:latest
 
 Sécurité et bonnes pratiques
 
-Aucun secret n’est stocké dans le dépôt Git
+Les secrets (clé Django, mots de passe) sont lus dans l’environnement : fichier .env non versionné en local, Secret Kubernetes en cluster. Les premières versions du dépôt contenaient des valeurs de développement en clair, retirées depuis
 
 Les configurations sensibles sont passées via variables d’environnement
 

@@ -7,11 +7,11 @@ spec:
   replicas: 1
   selector:
     matchLabels:
-      app: postgres  # Nettoyé : seulement l'app
+      app: postgres
   template:
     metadata:
       labels:
-        app: postgres  # Doit être identique au selector ci-dessus
+        app: postgres
     spec:
       containers:
       - name: postgres
@@ -22,7 +22,10 @@ spec:
         - name: POSTGRES_USER
           value: calculuser
         - name: POSTGRES_PASSWORD
-          value: calculpass
+          valueFrom:
+            secretKeyRef:
+              name: calculatrice-secrets
+              key: POSTGRES_PASSWORD
         ports:
         - containerPort: 5432
 ---
